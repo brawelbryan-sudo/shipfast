@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShipFast - Your Shipping Solution</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header */
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #667eea;
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: #667eea;
+        }
+
+        .auth-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.5rem 1.5rem;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5a67d8;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
+        .btn-secondary:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        /* Main Content */
+        main {
+            padding: 2rem 0;
+        }
+
+        .page {
+            display: none;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            padding: 2rem;
+            margin: 2rem 0;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hero {
+            text-align: center;
+            padding: 4rem 0;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #555;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 2rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .service-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .tracking-result {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 0.3rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin: 0.5rem 0;
+        }
+
+        .status.shipped { background: #d4edda; color: #155724; }
+        .status.transit { background: #fff3cd; color: #856404; }
+        .status.delivered { background: #d1ecf1; color: #0c5460; }
+
+        .admin-panel {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 2rem;
+            margin: 2rem 0;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+        }
+
+        .table th, .table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .table th {
+            background: #667eea;
+            color: white;
+            font-weight: 500;
+        }
+
+        .table tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        .user-info {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+            
+            .hero h1 {
+                font-size: 2rem;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="container">
+            <a href="#" class="logo">ShipFast</a>
+            <ul class="nav-links">
+                <li><a href="#" onclick="showPage('home')">Home</a></li>
+                <li><a href="#" onclick="showPage('ship')">Ship Now</a></li>
+                <li><a href="#" onclick="showPage('track')">Track Package</a></li>
+                <li><a href="#" onclick="showPage('rates')">Get Rates</a></li>
+            </ul>
+            <div class="auth-buttons">
+                <div id="authButtons">
+                    <a href="#" class="btn btn-secondary" onclick="showPage('login')">Login</a>
+                    <a href="#" class="btn btn-primary" onclick="showPage('register')">Sign Up</a>
+                </div>
+                <div id="userMenu" class="hidden">
+                    <span id="welcomeUser"></span>
+                    <a href="#" class="btn btn-secondary" onclick="logout()">Logout</a>
+                    <a href="#" class="btn btn-primary" id="adminBtn" onclick="showPage('admin')" style="display:none;">Admin</a>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container">
+        <!-- Home Page -->
+        <div id="home" class="page active">
+            <div class="hero">
+                <h1>Fast, Reliable Shipping Worldwide</h1>
+                <p>Ship packages anywhere with real-time tracking and competitive rates</p>
+                <a href="#" class="btn btn-primary" onclick="showPage('ship')">Ship Now</a>
+            </div>
+
+            <div class="service-grid">
+                <div class="card">
+                    <h3>Express Shipping</h3>
+                    <p>Next-day delivery for urgent packages with priority handling and insurance coverage.</p>
+                    <div class="status shipped">Premium Service</div>
+                </div>
+                <div class="card">
+                    <h3>Standard Shipping</h3>
+                    <p>Reliable 3-5 day delivery with tracking and basic insurance included.</p>
+                    <div class="status transit">Most Popular</div>
+                </div>
+                <div class="card">
+                    <h3>Economy Shipping</h3>
+                    <p>Budget-friendly option for non-urgent packages with 5-10 day delivery.</p>
+                    <div class="status delivered">Best Value</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ship Package Page -->
+        <div id="ship" class="page">
+            <h2>Ship a Package</h2>
+            <form id="shipForm">
+                <div class="card">
+                    <h3>Sender Information</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="senderName">Full Name</label>
+                            <input type="text" id="senderName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="senderPhone">Phone Number</label>
+                            <input type="tel" id="senderPhone" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="senderAddress">Address</label>
+                        <textarea id="senderAddress" rows="3" required></textarea>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Recipient Information</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="recipientName">Full Name</label>
+                            <input type="text" id="recipientName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="recipientPhone">Phone Number</label>
+                            <input type="tel" id="recipientPhone" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="recipientAddress">Address</label>
+                        <textarea id="recipientAddress" rows="3" required></textarea>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Package Details</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="weight">Weight (kg)</label>
+                            <input type="number" id="weight" step="0.1" min="0.1" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="serviceType">Service Type</label>
+                            <select id="serviceType" required>
+                                <option value="">Select Service</option>
+                                <option value="express">Express (1-2 days) - $25</option>
+                                <option value="standard">Standard (3-5 days) - $15</option>
+                                <option value="economy">Economy (5-10 days) - $8</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="packageDescription">Package Description</label>
+                        <input type="text" id="packageDescription" placeholder="Brief description of contents" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Create Shipment</button>
+            </form>
+        </div>
+
+        <!-- Track Package Page -->
+        <div id="track" class="page">
+            <h2>Track Your Package</h2>
+            <form id="trackForm">
+                <div class="form-group">
+                    <label for="trackingNumber">Tracking Number</label>
+                    <input type="text" id="trackingNumber" placeholder="Enter tracking number" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Track Package</button>
+            </form>
+            <div id="trackingResult"></div>
+        </div>
+
+        <!-- Get Rates Page -->
+        <div id="rates" class="page">
+            <h2>Calculate Shipping Rates</h2>
+            <form id="ratesForm">
+                <div class="card">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="fromZip">From ZIP Code</label>
+                            <input type="text" id="fromZip" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="toZip">To ZIP Code</label>
+                            <input type="text" id="toZip" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="rateWeight">Weight (kg)</label>
+                            <input type="number" id="rateWeight" step="0.1" min="0.1" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="dimensions">Dimensions (L×W×H cm)</label>
+                            <input type="text" id="dimensions" placeholder="30×20×15">
+                        </div>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary">Get Rates</button>
+            </form>
+            <div id="ratesResult"></div>
+        </div>
+
+        <!-- Login Page -->
+        <div id="login" class="page">
+            <div class="card" style="max-width: 400px; margin: 0 auto;">
+                <h2>Login</h2>
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label for="loginEmail">Email</label>
+                        <input type="email" id="loginEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">Password</label>
+                        <input type="password" id="loginPassword" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Login</button>
+                    <p style="text-align: center; margin-top: 1rem;">
+                        <small>Demo: admin@shipfast.com / admin123 or user@shipfast.com / user123</small>
+                    </p>
+                </form>
+            </div>
+        </div>
+
+        <!-- Register Page -->
+        <div id="register" class="page">
+            <div class="card" style="max-width: 400px; margin: 0 auto;">
+                <h2>Sign Up</h2>
+                <form id="registerForm">
+                    <div class="form-group">
+                        <label for="regName">Full Name</label>
+                        <input type="text" id="regName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="regEmail">Email</label>
+                        <input type="email" id="regEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="regPassword">Password</label>
+                        <input type="password" id="regPassword" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="regPhone">Phone Number</label>
+                        <input type="tel" id="regPhone" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Create Account</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Admin Panel -->
+        <div id="admin" class="page">
+            <div class="user-info">
+                <h2>Admin Dashboard</h2>
+                <p>Manage shipments, users, and system settings</p>
+            </div>
+
+            <div class="admin-panel">
+                <h3>Recent Shipments</h3>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Tracking #</th>
+                            <th>Sender</th>
+                            <th>Recipient</th>
+                            <th>Status</th>
+                            <th>Service</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="shipmentsTable">
+                        <!-- Dynamic content -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="admin-panel">
+                <h3>User Management</h3>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Shipments</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="usersTable">
+                        <!-- Dynamic content -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Application State
+        let currentUser = null;
+        let shipments = [
+            {
+                id: 'SF001234567',
+                sender: 'John Doe',
+                recipient: 'Jane Smith',
+                status: 'In Transit',
+                service: 'Express',
+                location: 'Processing Facility - New York',
+                estimatedDelivery: '2025-09-25',
+                details: {
+                    weight: '2.5kg',
+                    description: 'Electronics'
+                }
+            },
+            {
+                id: 'SF001234568',
+                sender: 'Alice Johnson',
+                recipient: 'Bob Wilson',
+                status: 'Delivered',
+                service: 'Standard',
+                location: 'Delivered to recipient',
+                estimatedDelivery: '2025-09-23',
+                details: {
+                    weight: '1.2kg',
+                    description: 'Documents'
+                }
+            }
+        ];
+
+        let users = [
+            {
+                name: 'Admin User',
+                email: 'admin@shipfast.com',
+                password: 'admin123',
+                role: 'admin',
+                shipments: 15,
+                status: 'Active'
+            },
+            {
+                name: 'Regular User',
+                email: 'user@shipfast.com',
+                password: 'user123',
+                role: 'user',
+                shipments: 3,
+                status: 'Active'
+            }
+        ];
+
+        // Navigation
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.getElementById(pageId).classList.add('active');
+        }
+
+        // Authentication
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+
+            const user = users.find(u => u.email === email && u.password === password);
+            
+            if (user) {
+                currentUser = user;
+                updateAuthUI();
+                showPage('home');
+                alert('Login successful!');
+            } else {
+                alert('Invalid credentials. Try admin@shipfast.com/admin123 or user@shipfast.com/user123');
+            }
+        });
+
+        document.getElementById('registerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = document.getElementById('regName').value;
+            const email = document.getElementById('regEmail').value;
+            const password = document.getElementById('regPassword').value;
+            const phone = document.getElementById('regPhone').value;
+
+            if (users.find(u => u.email === email)) {
+                alert('User already exists!');
+                return;
+            }
+
+            const newUser = {
+                name: name,
+                email: email,
+                password: password,
+                phone: phone,
+                role: 'user',
+                shipments: 0,
+                status: 'Active'
+            };
+
+            users.push(newUser);
+            alert('Account created successfully! Please login.');
+            showPage('login');
+        });
+
+        function logout() {
+            currentUser = null;
+            updateAuthUI();
+            showPage('home');
+        }
+
+        function updateAuthUI() {
+            const authButtons = document.getElementById('authButtons');
+            const userMenu = document.getElementById('userMenu');
+            const welcomeUser = document.getElementById('welcomeUser');
+            const adminBtn = document.getElementById('adminBtn');
+
+            if (currentUser) {
+                authButtons.classList.add('hidden');
+                userMenu.classList.remove('hidden');
+                welcomeUser.textContent = `Welcome, ${currentUser.name}`;
+                
+                if (currentUser.role === 'admin') {
+                    adminBtn.style.display = 'inline-block';
+                    loadAdminData();
+                } else {
+                    adminBtn.style.display = 'none';
+                }
+            } else {
+                authButtons.classList.remove('hidden');
+                userMenu.classList.add('hidden');
+            }
+        }
+
+        // Shipping Form
+        document.getElementById('shipForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            if (!currentUser) {
+                alert('Please login to create a shipment.');
+                showPage('login');
+                return;
+            }
+
+            const trackingNumber = 'SF' + Math.random().toString(36).substr(2, 9).toUpperCase();
+            
+            const newShipment = {
+                id: trackingNumber,
+                sender: document.getElementById('senderName').value,
+                recipient: document.getElementById('recipientName').value,
+                status: 'Processing',
+                service: document.getElementById('serviceType').value,
+                location: 'Package received at origin facility',
+                estimatedDelivery: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+                details: {
+                    weight: document.getElementById('weight').value + 'kg',
+                    description: document.getElementById('packageDescription').value
+                }
+            };
+
+            shipments.push(newShipment);
+            alert(`Shipment created! Tracking number: ${trackingNumber}`);
+            document.getElementById('shipForm').reset();
+        });
+
+        // Tracking
+        document.getElementById('trackForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const trackingNumber = document.getElementById('trackingNumber').value.toUpperCase();
+            const shipment = shipments.find(s => s.id === trackingNumber);
+            const resultDiv = document.getElementById('trackingResult');
+
+            if (shipment) {
+                resultDiv.innerHTML = `
+                    <div class="tracking-result">
+                        <h3>Tracking Number: ${shipment.id}</h3>
+                        <div class="status ${shipment.status.toLowerCase().replace(' ', '')}">${shipment.status}</div>
+                        <p><strong>Current Location:</strong> ${shipment.location}</p>
+                        <p><strong>From:</strong> ${shipment.sender}</p>
+                        <p><strong>To:</strong> ${shipment.recipient}</p>
+                        <p><strong>Service:</strong> ${shipment.service}</p>
+                        <p><strong>Weight:</strong> ${shipment.details.weight}</p>
+                        <p><strong>Estimated Delivery:</strong> ${shipment.estimatedDelivery}</p>
+                    </div>
+                `;
+            } else {
+                resultDiv.innerHTML = `
+                    <div class="tracking-result">
+                        <h3>Package Not Found</h3>
+                        <p>The tracking number "${trackingNumber}" was not found in our system.</p>
+                        <p>Please check the number and try again.</p>
+                    </div>
+                `;
+            }
+        });
+
+        // Rate Calculator
+        document.getElementById('ratesForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const weight = parseFloat(document.getElementById('rateWeight').value);
+            const distance = Math.random() * 3000 + 100; // Simulated distance
+            
+            const rates = {
+                express: Math.ceil((weight * 12 + distance * 0.02) * 100) / 100,
+                standard: Math.ceil((weight * 8 + distance * 0.015) * 100) / 100,
+                economy: Math.ceil((weight * 5 + distance * 0.01) * 100) / 100
+            };
+
+            document.getElementById('ratesResult').innerHTML = `
+                <div class="service-grid">
+                    <div class="card">
+                        <h3>Express Shipping</h3>
+                        <div class="status shipped">$${rates.express}</div>
+                        <p>1-2 business days</p>
+                        <p>Priority handling, insurance included</p>
+                    </div>
+                    <div class="card">
+                        <h3>Standard Shipping</h3>
+                        <div class="status transit">$${rates.standard}</div>
+                        <p>3-5 business days</p>
+                        <p>Reliable delivery, basic insurance</p>
+                    </div>
+                    <div class="card">
+                        <h3>Economy Shipping</h3>
+                        <div class="status delivered">$${rates.economy}</div>
+                        <p>5-10 business days</p>
+                        <p>Budget-friendly option</p>
+                    </div>
+                </div>
+            `;
+        });
+
+        // Admin Functions
+        function loadAdminData() {
+            const shipmentsTable = document.getElementById('shipmentsTable');
+            const usersTable = document.getElementById('usersTable');
+
+            // Load shipments
+            shipmentsTable.innerHTML = shipments.map(shipment => `
+                <tr>
+                    <td>${shipment.id}</td>
+                    <td>${shipment.sender}</td>
+                    <td>${shipment.recipient}</td>
+                    <td><span class="status ${shipment.status.toLowerCase().replace(' ', '')}">${shipment.status}</span></td>
+                    <td>${shipment.service}</td>
+                    <td>
+                        <button class="btn btn-secondary" onclick="updateShipmentStatus('${shipment.id}')">Update</button>
+                    </td>
+                </tr>
+            `).join('');
+
+            // Load users
+            usersTable.innerHTML = users.map(user => `
+                <tr>
+                    <td>${user.name}</td>
+                    <td>${user.email}</td>
+                    <td>${user.shipments}</td>
+                    <td>${user.status}</td>
+                    <td>
+                        <button class="btn btn-secondary" onclick="toggleUserStatus('${user.email}')">Toggle Status</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function updateShipmentStatus(trackingId) {
+            const shipment = shipments.find(s => s.id === trackingId);
+            if (shipment) {
+                const statuses = ['Processing', 'In Transit', 'Out for Delivery', 'Delivered'];
+                const currentIndex = statuses.indexOf(shipment.status);
+                const nextIndex = (currentIndex + 1) % statuses.length;
+                shipment.status = statuses[nextIndex];
+                
+                if (shipment.status === 'Delivered') {
+                    shipment.location = 'Delivered to recipient';
+                } else if (shipment.status === 'Out for Delivery') {
+                    shipment.location = 'Out for delivery - Local facility';
+                } else if (shipment.status === 'In Transit') {
+                    shipment.location = 'In transit - Regional hub';
+                }
+                
+                loadAdminData();
+                alert(`Shipment ${trackingId} status updated to: ${shipment.status}`);
+            }
+        }
+
+        function toggleUserStatus(email) {
+            const user = users.find(u => u.email === email);
+            if (user) {
+                user.status = user.status === 'Active' ? 'Inactive' : 'Active';
+                loadAdminData();
+                alert(`User ${email} status changed to: ${user.status}`);
+            }
+        }
+
+        // Initialize
+        updateAuthUI();
+    </script>
+</body>
+</html>
